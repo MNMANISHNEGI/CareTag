@@ -1,56 +1,39 @@
 # 🐾 CareTag
 
-QR collar tags for community animals. Anyone who finds a tagged animal hurt can scan the
-collar, call its caretakers and send them the location.
+**QR collar tags for community animals.**
 
-**Live site:** https://mnmanishnegi.github.io/CareTag/
+**Website:** https://mnmanishnegi.github.io/CareTag/
 
-## Connect the database (once, free)
+## Why CareTag
 
-Until this is done the site runs in **demo mode**: data stays in one browser, so real collar
-tags will not work.
+Many street dogs and cats are fed and cared for by the people of a neighbourhood. They do not
+live in anyone's home, so when one of them is injured, the person who finds them does not know
+whom to call.
 
-1. Create a project at [supabase.com](https://supabase.com). Choose the Mumbai region if you
-   are in India.
-2. Open **SQL Editor**, paste all of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
-3. Open **Authentication → URL Configuration** and set **Site URL** to
-   `https://mnmanishnegi.github.io/CareTag/dashboard/`.
-   Add the same address under **Redirect URLs**.
-4. Supabase's built-in email sender is heavily limited. For a small group, turn off
-   **Confirm email** under **Authentication → Sign In / Providers → Email**. For public use,
-   keep it on and set up your own SMTP sender.
-5. Copy the **Project URL** and the **publishable (anon)** key from **Project Settings**.
-6. In this GitHub repository open **Settings → Secrets and variables → Actions → Variables**
-   and add:
-   - `NEXT_PUBLIC_SUPABASE_URL`
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-7. Open **Actions → Deploy website → Run workflow**.
+CareTag connects that finder to the animal's caretakers. A QR tag on the collar means help can
+reach the animal quickly.
 
-The publishable key is meant to be public. **Never** use the secret / `service_role` key here.
+## Who it is for
 
-## Run on your computer
+Neighbours, students and animal lovers who regularly feed and look after community animals.
 
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm test
-```
+## How it helps
 
-To use the database locally, copy `.env.example` to `.env.local` and fill it in.
+1. A caretaker registers the animal with a photo, care notes and up to three contacts.
+2. The caretaker gets a QR tag to put on the animal's collar.
+3. Anyone who finds the animal hurt scans the tag with a phone camera.
+4. They can call or message a caretaker and send the animal's location.
 
-## Before printing real tags
+The person scanning needs no app and no account.
 
-- The database is connected and the demo banner is gone.
-- You have decided on the web address. Tags contain it, so changing the domain or renaming
-  the repository breaks tags already on collars.
-- You scanned the tag with two or three phones.
+## If you find a tagged animal
+
+- Approach slowly. A hurt animal may bite.
+- Scan the tag and call the first caretaker. If there is no answer, try the next one.
+- Do not move a badly injured animal unless it is in danger.
+- Do not give food or medicine until a caretaker or vet says so.
 
 ## Privacy
 
-Anyone who scans a tag (or has its link) can see that animal's caretaker names and numbers.
-Get each person's consent. Nobody can list all animals or all numbers. Pause or delete a tag
-to hide it.
-
-## Built with
-
-Next.js (static export) · Supabase · GitHub Pages
+Anyone who scans a tag can see the names and phone numbers of that animal's caretakers. Add a
+person only with their consent. A tag can be paused or deleted at any time.
