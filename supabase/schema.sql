@@ -1,4 +1,5 @@
 -- CareTag database. Paste this whole file into Supabase > SQL Editor and press Run.
+-- It is safe to run again after an update: existing animals are kept.
 
 create table if not exists public.animals (
   id          uuid primary key default gen_random_uuid(),
@@ -25,6 +26,14 @@ create table if not exists public.animals (
   created_at  timestamptz not null default now()
 );
 
+-- Up to 4 photos besides the main one (5 in total).
+alter table public.animals add column if not exists more_photos text[] not null default '{}'
+  check (
+    cardinality(more_photos) <= 4
+    and array_position(more_photos, null) is null
+    and char_length(array_to_string(more_photos, '')) <= 800000
+  );
+
 alter table public.animals enable row level security;
 
 -- A caretaker can only see and change their own animals.
@@ -35,6 +44,28 @@ create policy "owner full access" on public.animals
   with check (owner_id = auth.uid());
 
 grant select, insert, update, delete on public.animals to authenticated;
+
+-- Stops one account from flooding the site with fake tags.
+create or replace function public.limit_animals_per_owner()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  -- One insert at a time per owner, so parallel requests cannot slip past the limit.
+  perform pg_advisory_xact_lock(hashtext(new.owner_id::text));
+  if (select count(*) from public.animals where owner_id = new.owner_id) >= 20 then
+    raise exception 'You have reached the limit of 20 animals for one account.';
+  end if;
+  return new;
+end
+$$;
+
+drop trigger if exists limit_animals on public.animals;
+create trigger limit_animals
+  before insert on public.animals
+  for each row execute function public.limit_animals_per_owner();
 
 -- A person who scans a tag gets exactly one animal, and only with its code.
 -- Nobody can list all animals or all phone numbers.

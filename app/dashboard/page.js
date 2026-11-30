@@ -57,6 +57,10 @@ export default function Dashboard() {
           {isLive && (
             <p className="muted">
               {user.email} ·{" "}
+              <Link href="/reset" className="btn-link">
+                Change password
+              </Link>{" "}
+              ·{" "}
               <button className="btn-link" onClick={leave}>
                 Sign out
               </button>

@@ -10,6 +10,7 @@ export default function ScanView() {
   const [state, setState] = useState({ status: "loading" });
   const [place, setPlace] = useState({ status: "idle" });
   const [notice, setNotice] = useState("");
+  const [shown, setShown] = useState(0);
 
   const load = useCallback(() => {
     setState({ status: "loading" });
@@ -48,6 +49,8 @@ export default function ScanView() {
 
   const { animal } = state;
   const { name } = animal;
+  const photos = [animal.photo, ...(animal.more_photos || [])].filter(Boolean);
+  const current = photos[shown] || photos[0];
 
   // Sample numbers must never reach a real person.
   const guard = animal.demo
@@ -73,11 +76,26 @@ export default function ScanView() {
       {animal.demo && <p className="banner">Sample tag — this is what a finder sees.</p>}
 
       <div className="scan-head">
-        {animal.photo ? (
-          <img className="scan-photo" src={animal.photo} alt={`Photo of ${name}`} />
+        {current ? (
+          <img className="scan-photo" src={current} alt={`Photo of ${name}`} />
         ) : (
           <div className="scan-photo placeholder">
             <Paw />
+          </div>
+        )}
+        {photos.length > 1 && (
+          <div className="thumbs">
+            {photos.map((photo, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Show photo ${index + 1} of ${photos.length}`}
+                aria-pressed={photo === current}
+                onClick={() => setShown(index)}
+              >
+                <img src={photo} alt="" />
+              </button>
+            ))}
           </div>
         )}
         <h1>Hi, I’m {name}</h1>

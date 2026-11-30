@@ -19,7 +19,7 @@ Neighbours, students and animal lovers who regularly feed and look after communi
 
 ## How it helps
 
-1. A caretaker registers the animal with a photo, care notes and up to three contacts.
+1. A caretaker registers the animal with up to five photos, care notes and up to three contacts.
 2. The caretaker gets a QR tag to put on the animal's collar.
 3. Anyone who finds the animal hurt scans the tag with a phone camera.
 4. They can call or message a caretaker and send the animal's location.

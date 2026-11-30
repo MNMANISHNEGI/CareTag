@@ -2,14 +2,23 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { isLive, signIn, signUp } from "../../lib/store";
+import Captcha, { captchaOn } from "../../components/Captcha";
+import { isLive, requestPasswordReset, signIn, signUp } from "../../lib/store";
+
+const TITLES = {
+  signin: ["Welcome back", "Sign in"],
+  signup: ["Create your account", "Create account"],
+  forgot: ["Forgot password?", "Email me a reset link"],
+};
 
 export default function Login() {
   const router = useRouter();
-  const [creating, setCreating] = useState(false);
+  const [mode, setMode] = useState("signin");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [token, setToken] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   if (!isLive) {
     return (
@@ -23,50 +32,83 @@ export default function Login() {
     );
   }
 
+  function change(next) {
+    setMode(next);
+    setError("");
+    setMessage("");
+  }
+
   async function submit(event) {
     event.preventDefault();
     const { email, password } = Object.fromEntries(new FormData(event.currentTarget));
-    setBusy(true);
     setError("");
     setMessage("");
+    if (captchaOn && !token) return setError("Please wait for the security check to finish.");
+    setBusy(true);
+    const captcha = token || undefined;
+    // Relative to this page, so it works on any web address.
+    const page = (path) => new URL(path, window.location.href).href;
     try {
-      if (creating) {
-        const redirect = new URL("../dashboard/", window.location.href).href;
-        if (!(await signUp(email, password, redirect))) {
+      if (mode === "forgot") {
+        await requestPasswordReset(email, page("../reset/"), captcha);
+        setMessage(
+          "If an account exists for that email, a reset link is on its way. Check spam too."
+        );
+        return;
+      }
+      if (mode === "signup") {
+        if (!(await signUp(email, password, page("../dashboard/"), captcha))) {
+          change("signin");
           setMessage("Check your email and open the confirmation link, then sign in here.");
-          setCreating(false);
           return;
         }
       } else {
-        await signIn(email, password);
+        await signIn(email, password, captcha);
       }
       router.push("/dashboard/");
     } catch (err) {
       setError(err.message);
     } finally {
       setBusy(false);
+      setAttempt((n) => n + 1);
     }
   }
+
+  const [heading, action] = TITLES[mode];
 
   return (
     <div className="narrow">
       <form className="card form" onSubmit={submit}>
-        <h1>{creating ? "Create your account" : "Welcome back"}</h1>
-        <p className="muted">Only caretakers sign in. People who scan a tag never need to.</p>
+        <h1>{heading}</h1>
+        <p className="muted">
+          {mode === "forgot"
+            ? "Enter your account email and we will send a link to set a new password."
+            : "Only caretakers sign in. People who scan a tag never need to."}
+        </p>
         <label>
           Email
           <input name="email" type="email" autoComplete="email" required />
         </label>
-        <label>
-          Password
-          <input
-            name="password"
-            type="password"
-            minLength={8}
-            autoComplete={creating ? "new-password" : "current-password"}
-            required
-          />
-        </label>
+        {mode !== "forgot" && (
+          <label>
+            Password
+            <input
+              key={mode}
+              name="password"
+              type="password"
+              minLength={mode === "signup" ? 8 : undefined}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              required
+            />
+          </label>
+        )}
+        {mode === "signup" && (
+          <p className="muted">
+            By creating an account you accept the <Link href="/terms">terms</Link> and{" "}
+            <Link href="/privacy">privacy page</Link>.
+          </p>
+        )}
+        <Captcha key={attempt} onToken={setToken} />
         {error && (
           <p className="error" role="alert">
             {error}
@@ -78,10 +120,21 @@ export default function Login() {
           </p>
         )}
         <button className="btn btn-primary btn-wide" disabled={busy}>
-          {busy ? "Please wait…" : creating ? "Create account" : "Sign in"}
+          {busy ? "Please wait…" : action}
         </button>
-        <button type="button" className="btn-link" onClick={() => setCreating(!creating)}>
-          {creating ? "I already have an account" : "New here? Create an account"}
+        {mode === "signin" && (
+          <button type="button" className="btn-link" onClick={() => change("forgot")}>
+            Forgot password?
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn-link"
+          onClick={() => change(mode === "signin" ? "signup" : "signin")}
+        >
+          {mode === "signin" && "New here? Create an account"}
+          {mode === "signup" && "I already have an account"}
+          {mode === "forgot" && "Back to sign in"}
         </button>
       </form>
     </div>

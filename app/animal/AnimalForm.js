@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import useCaretaker from "../../components/useCaretaker";
 import DemoBanner from "../../components/DemoBanner";
 import { Paw } from "../../components/Icons";
 import { getMine, saveAnimal } from "../../lib/store";
-import { compressPhoto } from "../../lib/photo";
+import { compressPhoto, MAX_PHOTOS } from "../../lib/photo";
 import { normalisePhone, prettyPhone } from "../../lib/utils";
 
 const EMPTY = {
@@ -29,6 +30,8 @@ export default function AnimalForm() {
   const [animal, setAnimal] = useState(null);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const [photoNote, setPhotoNote] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -71,14 +74,43 @@ export default function AnimalForm() {
     </label>
   );
 
-  async function pickPhoto(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    setError("");
-    try {
-      set("photo", await compressPhoto(file));
-    } catch {
-      setError("Could not read that photo. Please choose a JPG or PNG image.");
+  // The first photo is the main one; the rest are stored separately.
+  const photos = [animal.photo, ...(animal.more_photos || [])].filter(Boolean);
+
+  const setPhotos = (change) =>
+    setAnimal((a) => {
+      const [photo = "", ...rest] = change([a.photo, ...(a.more_photos || [])].filter(Boolean));
+      const next = { ...a, photo };
+      if (rest.length || a.more_photos) next.more_photos = rest;
+      return next;
+    });
+
+  async function pickPhotos(event) {
+    const input = event.target;
+    const files = Array.from(input.files);
+    input.value = ""; // lets the same file be chosen again
+    if (!files.length) return;
+    setPhotoNote("");
+    setAdding(true);
+
+    const room = MAX_PHOTOS - photos.length;
+    const added = [];
+    let unreadable = 0;
+    for (const file of files.slice(0, room)) {
+      try {
+        added.push(await compressPhoto(file));
+      } catch {
+        unreadable += 1;
+      }
+    }
+    // A Set drops a photo that was picked twice.
+    setPhotos((list) => [...new Set([...list, ...added])].slice(0, MAX_PHOTOS));
+    setAdding(false);
+
+    if (unreadable) {
+      setPhotoNote("Some photos could not be read. Please choose JPG or PNG images.");
+    } else if (files.length > room) {
+      setPhotoNote(`Only ${MAX_PHOTOS} photos are allowed, so the extra ones were left out.`);
     }
   }
 
@@ -120,19 +152,58 @@ export default function AnimalForm() {
 
         <fieldset className="card">
           <legend>About the animal</legend>
-          <div className="photo-row">
-            {animal.photo ? (
-              <img src={animal.photo} alt="Chosen photo" />
-            ) : (
-              <div className="placeholder">
+          <div className="photos">
+            {photos.map((photo, index) => (
+              <figure key={photo}>
+                <img src={photo} alt={`Photo ${index + 1}`} />
+                <figcaption>
+                  {index === 0 ? (
+                    <span className="chip good">Main</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn-link"
+                      aria-label={`Make main photo: number ${index + 1}`}
+                      onClick={() =>
+                        setPhotos((list) => [photo, ...list.filter((p) => p !== photo)])
+                      }
+                    >
+                      Make main
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-link danger"
+                    aria-label={`Remove photo ${index + 1}`}
+                    onClick={() => {
+                      setPhotoNote("");
+                      setPhotos((list) => list.filter((p) => p !== photo));
+                    }}
+                  >
+                    Remove
+                  </button>
+                </figcaption>
+              </figure>
+            ))}
+            {photos.length < MAX_PHOTOS && (
+              <label className="add-photo">
                 <Paw />
-              </div>
+                {adding ? "Adding…" : "Add photos"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  disabled={adding}
+                  onChange={pickPhotos}
+                  className="hidden-input"
+                />
+              </label>
             )}
-            <label className="btn btn-ghost btn-small">
-              {animal.photo ? "Change photo" : "Add photo"}
-              <input type="file" accept="image/*" onChange={pickPhoto} className="hidden-input" />
-            </label>
           </div>
+          <p className="muted" role="status">
+            {photoNote ||
+              `${photos.length} of ${MAX_PHOTOS} photos. Show the face and any special marks.`}
+          </p>
           <div className="two">
             {text("name", "Name", { maxLength: 40, required: true, placeholder: "Minto" })}
             <label>
@@ -234,13 +305,20 @@ export default function AnimalForm() {
           />
           Everyone listed agrees that anyone who scans the tag can see their name and number.
         </label>
+        <p className="muted">
+          Read how this information is used in the{" "}
+          <Link href="/privacy" target="_blank">
+            privacy page
+          </Link>
+          .
+        </p>
 
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <button className="btn btn-primary btn-wide" disabled={busy}>
+        <button className="btn btn-primary btn-wide" disabled={busy || adding}>
           {busy ? "Saving…" : code ? "Save changes" : "Save and get QR tag"}
         </button>
       </form>
