@@ -1,0 +1,26 @@
+# Supabase pauses free projects that sit idle for about a week. This sends a small request
+# every two days. GitHub turns scheduled workflows off after 60 days without repository
+# activity, so re-enable it from the Actions tab if GitHub emails you about that.
+name: Keep database awake
+
+on:
+  schedule:
+    - cron: "17 3 */2 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: vars.NEXT_PUBLIC_SUPABASE_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl --fail --silent --show-error \
+            -X POST "$URL/rest/v1/rpc/get_animal" \
+            -H "apikey: $KEY" \
+            -H "Content-Type: application/json" \
+            -d '{"p_code":"keepalive"}'
+        env:
+          URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
