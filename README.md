@@ -26,6 +26,19 @@ Neighbours, students and animal lovers who regularly feed and look after communi
 
 The person scanning needs no app and no account.
 
+## Spot & adopt
+
+Anyone can post a puppy or kitten they have spotted, with photos and the place. Someone who would
+like to give it a home contacts the poster directly.
+
+**CareTag never sells or buys animals.** It is only a bridge between people. It is not an adoption
+agency, rescue or legal go-between, it does not check posts, posters or adopters, and it is not
+responsible for what people arrange between themselves.
+
+## Paw-blog
+
+A place for stories about a pet at home, a community dog on your street, or any paw friend.
+
 ## If you find a tagged animal
 
 - Approach slowly. A hurt animal may bite.
@@ -35,5 +48,6 @@ The person scanning needs no app and no account.
 
 ## Privacy
 
-Anyone who scans a tag can see the names and phone numbers of that animal's caretakers. Add a
-person only with their consent. A tag can be paused or deleted at any time.
+Anyone who scans a tag can see the names and phone numbers of that animal's caretakers. Anyone
+can see the poster's name and number on a sighting. Add a person only with their consent. A tag
+can be paused, and tags, sightings and stories can be deleted at any time.

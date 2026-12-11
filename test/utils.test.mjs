@@ -1,6 +1,32 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { newCode, normalisePhone, prettyPhone, whatsappLink, mapsLink } from "../lib/utils.js";
+import {
+  newCode, normalisePhone, prettyPhone, whatsappLink, mapsLink, isId, timeAgo, safeNext,
+} from "../lib/utils.js";
+
+test("ids are recognised", () => {
+  assert.ok(isId("123e4567-e89b-12d3-a456-426614174000"));
+  for (const v of ["", "demo", "123", "123e4567-e89b-12d3-a456-42661417400g", null]) assert.ok(!isId(v), String(v));
+});
+
+test("time is shown in plain words", () => {
+  const now = Date.parse("2026-12-12T12:00:00Z");
+  const ago = (ms) => timeAgo(new Date(now - ms).toISOString(), now);
+  assert.equal(ago(30 * 1000), "just now");
+  assert.equal(ago(10 * 60000), "10 minutes ago");
+  assert.equal(ago(60 * 60000), "1 hour ago");
+  assert.equal(ago(5 * 3600000), "5 hours ago");
+  assert.equal(ago(24 * 3600000), "1 day ago");
+  assert.equal(ago(9 * 86400000), "9 days ago");
+  assert.equal(timeAgo("not a date", now), "");
+});
+
+test("only pages of this site are accepted after sign-in", () => {
+  for (const ok of ["/spot/new/", "/paw-blog/write/?id=123e4567-e89b", "/dashboard/"]) assert.equal(safeNext(ok), ok);
+  for (const bad of ["//evil.com", "https://evil.com", "/\\evil", "javascript:alert(1)", "", null, "/a b", "/x?y=<script>"]) {
+    assert.equal(safeNext(bad), "/dashboard/", String(bad));
+  }
+});
 
 test("codes are 8 safe characters and differ", () => {
   const codes = new Set(Array.from({ length: 500 }, () => newCode()));

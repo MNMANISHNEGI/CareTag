@@ -33,6 +33,10 @@ export default function RootLayout({ children }) {
             <strong>CareTag</strong> · Made for the animals a whole street looks after.
           </p>
           <p>
+            A free noticeboard. We never sell or buy animals, and we are not an adoption agency.
+          </p>
+          <p>
+            <Link href="/spot">Spot &amp; adopt</Link> · <Link href="/paw-blog">Paw-blog</Link> ·{" "}
             <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
           </p>
         </footer>
