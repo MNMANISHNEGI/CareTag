@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Captcha, { captchaOn } from "../../components/Captcha";
 import { isLive, requestPasswordReset, signIn, signUp } from "../../lib/store";
+import { safeNext } from "../../lib/utils";
 
 const TITLES = {
   signin: ["Welcome back", "Sign in"],
@@ -65,7 +66,8 @@ export default function Login() {
       } else {
         await signIn(email, password, captcha);
       }
-      router.push("/dashboard/");
+      // Back to the page that asked for sign-in, if it was a page of this site.
+      router.push(safeNext(new URLSearchParams(window.location.search).get("next")));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -83,7 +85,7 @@ export default function Login() {
         <p className="muted">
           {mode === "forgot"
             ? "Enter your account email and we will send a link to set a new password."
-            : "Only caretakers sign in. People who scan a tag never need to."}
+            : "You only need an account to add animals, post sightings or write stories. Scanning a tag or reading never needs one."}
         </p>
         <label>
           Email

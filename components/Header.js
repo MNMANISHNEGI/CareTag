@@ -10,7 +10,13 @@ export default function Header() {
         </span>
         CareTag
       </Link>
-      <nav>
+      <nav aria-label="Main">
+        <Link href="/spot" className="nav-link">
+          Spot
+        </Link>
+        <Link href="/paw-blog" className="nav-link">
+          Paw-blog
+        </Link>
         <Link href="/dashboard" className="nav-link">
           My animals
         </Link>

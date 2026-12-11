@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import useCaretaker from "../../components/useCaretaker";
 import DemoBanner from "../../components/DemoBanner";
+import MyPosts from "../../components/MyPosts";
 import { Paw } from "../../components/Icons";
 import { isLive, listMine, removeAnimal, setActive, signOut } from "../../lib/store";
 
@@ -137,6 +138,8 @@ export default function Dashboard() {
           </li>
         ))}
       </ul>
+
+      <MyPosts />
     </div>
   );
 }

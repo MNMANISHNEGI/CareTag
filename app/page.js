@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BridgeNotice from "../components/BridgeNotice";
 import { Chat, Paw, Phone, Pin } from "../components/Icons";
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
@@ -13,6 +14,21 @@ const FEATURES = [
   [<Phone key="i" />, "One-tap call", "No app and no sign-up for the person who finds them."],
   [<Pin key="i" />, "Send location", "The finder shares where the animal is lying right now."],
   [<Chat key="i" />, "A whole team", "If you cannot answer, your neighbour is next on the list."],
+];
+
+const MORE = [
+  [
+    "Spot & adopt",
+    "Seen a puppy or kitten on the street? Post a photo and the place. Someone who wants to give a home can contact you. Always free, never for sale.",
+    "/spot",
+    "See sightings",
+  ],
+  [
+    "Paw-blog",
+    "Stories from people and their paw friends, at home or on the street. Share yours.",
+    "/paw-blog",
+    "Read stories",
+  ],
 ];
 
 export default function Home() {
@@ -66,6 +82,22 @@ export default function Home() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="section">
+        <h2>More than a collar</h2>
+        <div className="grid more">
+          {MORE.map(([title, text, href, action]) => (
+            <div key={title} className="card more-card">
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <Link href={href} className="btn btn-ghost">
+                {action}
+              </Link>
+            </div>
+          ))}
+        </div>
+        <BridgeNotice />
       </section>
 
       <section className="section dark">
